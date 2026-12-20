@@ -245,9 +245,41 @@
             </div>
         </section>
 
+        <div class="anchor" id="guess"></div>
+        <section class="network-section guess-section section panel">
+            <div class="network-copy">
+                <div class="section-label">05 — GUESS MY DRAWING</div>
+
+                <h2 class="section-heading">Draw a digit. <span>It guesses.</span></h2>
+
+                <p>
+                    This network learned from 60,000 handwritten digits, then read 99%
+                    of 10,000 new ones correctly. Draw any digit from 0 to 9. Your
+                    drawing never leaves your browser.
+                </p>
+
+                <div class="guess-bars">
+                    <canvas aria-hidden="true"></canvas>
+                    <div class="guess-labels" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+                </div>
+
+                <div class="chips">
+                    <button type="button" class="guess-clear">clear</button>
+                    <button type="button" class="guess-example">show an example</button>
+                </div>
+            </div>
+
+            <div class="dot-display">
+                <canvas class="dot-mark guess-canvas drawing" role="img" aria-label="Drawing area for a digit from 0 to 9"></canvas>
+                <div class="dot-readout">
+                    <span class="guess-status" role="status">DRAW HERE ↑</span>
+                </div>
+            </div>
+        </section>
+
         <div class="anchor" id="terminal"></div>
         <section class="terminal-section section panel">
-            <div class="section-label">05 — TERMINAL</div>
+            <div class="section-label">06 — TERMINAL</div>
 
             <h2 class="section-heading">Or just <span>ask the shell.</span></h2>
 
@@ -275,7 +307,7 @@
 
         <div class="anchor" id="contact"></div>
         <section class="contact section panel">
-            <div class="section-label">06 — GET IN TOUCH</div>
+            <div class="section-label">07 — GET IN TOUCH</div>
 
             <h2>Have an idea?<br><span>Let's build it.</span></h2>
 
@@ -664,7 +696,7 @@ for i in range(2, N+1):
             const stats = document.querySelector('.network-stats');
             const buttons = [...document.querySelectorAll('.network-controls button')];
             const section = document.querySelector('.network-section');
-            const nextAnchor = document.querySelector('#terminal');
+            const nextAnchor = document.querySelector('#guess');
 
             const SHAPES = {
                 v: (x, y) => y > -0.72 && y < 0.8 && Math.abs(Math.abs(x) - (0.72 - y) * 0.46) < 0.19,
@@ -979,6 +1011,211 @@ for i in range(2, N+1):
 
             slider.addEventListener('input', draw);
             new ResizeObserver(draw).observe(canvas);
+        })();
+
+        // Guess my drawing: reads a hand-drawn digit with a network trained on MNIST
+        (() => {
+            const GRID = 28, PEN = 2.6, LEVELS = 8;
+            const section = document.querySelector('.guess-section');
+            const canvas = section.querySelector('.guess-canvas');
+            const bars = section.querySelector('.guess-bars canvas');
+            const labels = [...section.querySelectorAll('.guess-labels span')];
+            const status = section.querySelector('.guess-status');
+            const scratch = document.createElement('canvas');
+            scratch.width = scratch.height = GRID;
+            const pen = scratch.getContext('2d', { willReadFrequently: true });
+
+            const EXAMPLES = [
+                [[[14, 5], [9, 7], [7, 14], [9, 21], [14, 23], [19, 21], [21, 14], [19, 7], [14, 5]]],
+                [[[8, 9], [11, 6], [15, 5], [19, 8], [18, 12], [13, 17], [8, 22], [14, 22], [21, 22]]],
+                [[[8, 6], [13, 5], [18, 7], [18, 11], [13, 13], [18, 15], [19, 19], [15, 23], [8, 22]]],
+                [[[16, 5], [11, 11], [7, 17], [14, 17], [21, 17]], [[17, 11], [17, 23]]],
+                [[[8, 6], [14, 6], [20, 6], [16, 14], [12, 23]]]
+            ];
+
+            let strokes = [], drawing = false, queued = false, example = 0;
+            let read = null, chances = new Array(10).fill(0);
+
+            // A 784 → 160 → 64 → 10 network, unpacked from digits.js
+            const createReader = packed => {
+                const bytes = Uint8Array.from(atob(packed), char => char.charCodeAt(0));
+                const sizes = [784, 160, 64, 10];
+                const scales = new Float32Array(bytes.buffer, 0, 3);
+                let offset = 12;
+                const layers = [0, 1, 2].map(i => {
+                    const bias = new Float32Array(bytes.buffer, offset, sizes[i + 1]);
+                    offset += sizes[i + 1] * 4;
+                    return { in: sizes[i], out: sizes[i + 1], bias, scale: scales[i] };
+                });
+                for (const layer of layers) {
+                    layer.weights = new Int8Array(bytes.buffer, offset, layer.in * layer.out);
+                    offset += layer.in * layer.out;
+                }
+
+                // Takes 28 x 28 brightness values, returns how likely each digit is
+                return pixels => {
+                    let values = pixels;
+                    layers.forEach((layer, index) => {
+                        const next = new Float32Array(layer.out);
+                        for (let i = 0; i < layer.in; i++) {
+                            if (!values[i]) continue;
+                            for (let o = 0; o < layer.out; o++) next[o] += values[i] * layer.weights[i * layer.out + o];
+                        }
+                        for (let o = 0; o < layer.out; o++) {
+                            next[o] = next[o] * layer.scale + layer.bias[o];
+                            if (index < 2 && next[o] < 0) next[o] = 0;
+                        }
+                        values = next;
+                    });
+                    const top = Math.max(...values);
+                    const powers = Array.from(values, value => Math.exp(value - top));
+                    const total = powers.reduce((sum, value) => sum + value);
+                    return powers.map(value => value / total);
+                };
+            };
+
+            // Draws the strokes on a 28 x 28 grid and returns the brightness of each cell
+            const rasterize = (scale, dx, dy) => {
+                pen.clearRect(0, 0, GRID, GRID);
+                pen.lineWidth = PEN;
+                pen.lineCap = pen.lineJoin = 'round';
+                for (const stroke of strokes) {
+                    pen.beginPath();
+                    stroke.forEach(([x, y], i) => pen[i ? 'lineTo' : 'moveTo'](x * scale + dx, y * scale + dy));
+                    if (stroke.length === 1) pen.lineTo(stroke[0][0] * scale + dx + 0.01, stroke[0][1] * scale + dy);
+                    pen.stroke();
+                }
+                const { data } = pen.getImageData(0, 0, GRID, GRID);
+                return Float32Array.from({ length: GRID * GRID }, (_, i) => data[i * 4 + 3] / 255);
+            };
+
+            // Same preparation as the training digits: fit to 20 x 20, then centre by weight
+            const prepare = () => {
+                const all = strokes.flat();
+                const xs = all.map(point => point[0]), ys = all.map(point => point[1]);
+                const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys);
+                const scale = (20 - PEN) / Math.max(right - left, bottom - top, 4);
+                const dx = GRID / 2 - (left + right) / 2 * scale, dy = GRID / 2 - (top + bottom) / 2 * scale;
+                let sum = 0, sumX = 0, sumY = 0;
+                rasterize(scale, dx, dy).forEach((value, i) => {
+                    sum += value;
+                    sumX += value * (i % GRID + 0.5);
+                    sumY += value * (Math.floor(i / GRID) + 0.5);
+                });
+                return rasterize(scale, dx + Math.round(GRID / 2 - sumX / sum), dy + Math.round(GRID / 2 - sumY / sum));
+            };
+
+            const fit = (target, width, height) => {
+                const ratio = Math.min(devicePixelRatio || 1, 2);
+                target.width = Math.round(width * ratio);
+                target.height = Math.round(height * ratio);
+                const ctx = target.getContext('2d');
+                ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+                ctx.fillStyle = '#ffffff';
+                return ctx;
+            };
+
+            const dot = (ctx, x, y, gap, value) => {
+                ctx.globalAlpha = 0.16 + value * 0.84;
+                ctx.beginPath();
+                ctx.arc(x, y, gap * (0.07 + value * 0.33), 0, Math.PI * 2);
+                ctx.fill();
+            };
+
+            const render = () => {
+                const size = canvas.clientWidth, width = bars.clientWidth, height = bars.clientHeight;
+                if (!size || !width) return;
+                const gap = size / GRID;
+                const ctx = fit(canvas, size, size);
+                rasterize(1, 0, 0).forEach((value, i) => dot(ctx, (i % GRID + 0.5) * gap, (Math.floor(i / GRID) + 0.5) * gap, gap, value));
+
+                const row = height / LEVELS;
+                const chart = fit(bars, width, height);
+                chances.forEach((chance, digit) => {
+                    for (let level = 0; level < LEVELS; level++) {
+                        const value = Math.max(0, Math.min(1, chance * LEVELS - level));
+                        dot(chart, (digit + 0.5) * width / 10, height - (level + 0.5) * row, row, value);
+                    }
+                });
+            };
+
+            const update = () => {
+                queued = false;
+                const best = () => chances.indexOf(Math.max(...chances));
+                if (!strokes.length) {
+                    chances.fill(0);
+                    status.textContent = 'DRAW HERE ↑';
+                } else if (read) {
+                    chances = read(prepare());
+                    const sure = Math.round(chances[best()] * 100);
+                    // Announce only finished strokes, so screen readers are not flooded
+                    if (!drawing) status.textContent = sure < 50 ? `NOT SURE, MAYBE ${best()}` : `LOOKS LIKE ${best()}, ${sure}% SURE`;
+                }
+                labels.forEach((label, digit) => label.classList.toggle('best', strokes.length > 0 && read !== null && digit === best()));
+                render();
+            };
+
+            const queue = () => {
+                if (queued) return;
+                queued = true;
+                requestAnimationFrame(update);
+            };
+
+            // The network is only downloaded when someone gets near this section
+            const load = () => {
+                const script = document.createElement('script');
+                script.src = 'digits.js';
+                script.onload = () => {
+                    read = createReader(window.DIGIT_WEIGHTS);
+                    delete window.DIGIT_WEIGHTS;
+                    queue();
+                };
+                script.onerror = () => { status.textContent = 'COULD NOT LOAD, REFRESH TO RETRY'; };
+                document.head.append(script);
+            };
+            const watcher = new IntersectionObserver(entries => {
+                if (!entries.some(entry => entry.isIntersecting)) return;
+                watcher.disconnect();
+                load();
+            }, { rootMargin: '800px' });
+            watcher.observe(section);
+
+            const position = event => {
+                const box = canvas.getBoundingClientRect();
+                return [(event.clientX - box.left) / box.width * GRID, (event.clientY - box.top) / box.height * GRID];
+            };
+
+            canvas.addEventListener('pointerdown', event => {
+                if (drawing || event.button) return;
+                event.preventDefault();
+                drawing = true;
+                canvas.setPointerCapture(event.pointerId);
+                strokes.push([position(event)]);
+                queue();
+            });
+            canvas.addEventListener('pointermove', event => {
+                if (!drawing) return;
+                strokes[strokes.length - 1].push(position(event));
+                queue();
+            });
+            ['pointerup', 'pointercancel'].forEach(type => canvas.addEventListener(type, () => {
+                drawing = false;
+                queue();
+            }));
+
+            section.querySelector('.guess-clear').addEventListener('click', () => {
+                strokes = [];
+                drawing = false;
+                queue();
+            });
+            section.querySelector('.guess-example').addEventListener('click', () => {
+                strokes = EXAMPLES[example++ % EXAMPLES.length].map(stroke => [...stroke]);
+                queue();
+            });
+
+            const resized = new ResizeObserver(render);
+            resized.observe(canvas);
+            resized.observe(bars);
         })();
     </script>
 
