@@ -28,7 +28,7 @@
         // The hello opening plays on every visit, except on links straight to a project
         if (!location.hash.startsWith('#project/')) document.documentElement.classList.add('greeting');
     </script>
-    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="style.css?v=6">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -66,9 +66,7 @@
     <div class="theme-menu" id="theme-menu" popover role="group" aria-label="Site colour">
         <button type="button" data-colour="black" aria-pressed="true"><i style="--page: #050505; --dot: #ffffff"></i>Black</button>
         <button type="button" data-colour="white" aria-pressed="false"><i style="--page: #ffffff; --dot: #0a0a0a"></i>White</button>
-        <button type="button" data-colour="blue" aria-pressed="false"><i style="--page: #0a1330; --dot: #e8eeff"></i>Blue</button>
         <button type="button" data-colour="green" aria-pressed="false"><i style="--page: #08201a; --dot: #e6f7ee"></i>Green</button>
-        <button type="button" data-colour="wine" aria-pressed="false"><i style="--page: #2a0a14; --dot: #ffe9ec"></i>Wine</button>
         <button type="button" data-colour="sand" aria-pressed="false"><i style="--page: #f1e8d8; --dot: #2a2118"></i>Sand</button>
     </div>
 
@@ -107,6 +105,12 @@
                     <span>·</span>
                     <a href="#contact">CONTACT ↗</a>
                 </div>
+            </div>
+
+            <div class="seal" aria-hidden="true">
+                <svg viewBox="-200 -200 400 400"><path></path></svg>
+                <svg viewBox="-200 -200 400 400"><path></path></svg>
+                <span>V<i>.</i></span>
             </div>
 
             <div class="scroll-text">SCROLL TO EXPLORE ↓</div>
@@ -529,6 +533,26 @@ for i in range(2, N+1):
             scrollTo({ top: start + Math.max(0, inside - innerHeight / 2) });
         });
 
+        // Seal: woven hairlines, like the engraving on certificates and banknotes
+        (() => {
+            // Each band is one wave around a circle, repeated with a small shift so the lines cross
+            const band = ({ radius, depth, waves, lines }) => {
+                let path = '';
+                for (let line = 0; line < lines; line++) {
+                    for (let step = 0; step < 480; step++) {
+                        const angle = step / 480 * Math.PI * 2;
+                        const r = radius + depth * Math.cos(waves * angle + line / lines * Math.PI * 2);
+                        path += (step ? 'L' : 'M') + (r * Math.cos(angle)).toFixed(1) + ' ' + (r * Math.sin(angle)).toFixed(1);
+                    }
+                    path += 'Z';
+                }
+                return path;
+            };
+            const [outer, inner] = document.querySelectorAll('.seal path');
+            outer.setAttribute('d', band({ radius: 160, depth: 36, waves: 12, lines: 14 }));
+            inner.setAttribute('d', band({ radius: 104, depth: 30, waves: 8, lines: 12 }));
+        })();
+
         // Terminal
         (() => {
             const screen = document.querySelector('.terminal-screen');
@@ -608,7 +632,7 @@ for i in range(2, N+1):
                 theme: name => {
                     const names = swatches.map(swatch => swatch.dataset.colour);
                     name = name.toLowerCase();
-                    if (!names.includes(name)) return print('Pick a colour: ' + names.join(', ') + '. For example: theme blue');
+                    if (!names.includes(name)) return print('Pick a colour: ' + names.join(', ') + '. For example: theme sand');
                     chooseTheme(name);
                     print('Colour changed to ' + name);
                 },
