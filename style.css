@@ -850,53 +850,6 @@ footer a:hover {
     }
 }
 
-/* LIVE NETWORK */
-
-.network-section .section-heading {
-    margin-bottom: 25px;
-}
-
-.network-copy {
-    max-width: 480px;
-}
-
-.network-copy p {
-    color: var(--muted);
-    font-size: 15px;
-    line-height: 1.9;
-}
-
-.network-controls {
-    margin-top: 32px;
-}
-
-.network-section .dot-readout {
-    white-space: pre;
-}
-
-.dot-mark.drawing {
-    cursor: crosshair;
-    touch-action: none;
-    outline: 1px dashed var(--focus);
-    outline-offset: 8px;
-    border-radius: 16px;
-}
-
-@media (min-width: 901px) {
-    .network-section {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 60px;
-    }
-}
-
-@media (max-width: 900px) {
-    .network-section .dot-display {
-        margin: 50px auto 0;
-    }
-}
-
 /* ROUND BUTTONS & PROJECT CARDS */
 
 .nav-button,

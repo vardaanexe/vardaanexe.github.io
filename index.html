@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vardaan | Portfolio</title>
-    <meta name="description" content="Student and developer exploring AI and machine learning. Includes a neural network you can teach to draw.">
+    <meta name="description" content="Student and developer exploring AI and machine learning. See my projects, including Kyrenis, a medicine verification platform.">
     <meta name="theme-color" content="#050505">
     <link rel="canonical" href="https://vardaanexe.github.io/">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -13,7 +13,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://vardaanexe.github.io/">
     <meta property="og:title" content="Vardaan | Portfolio">
-    <meta property="og:description" content="Student and developer exploring AI and machine learning. Includes a neural network you can teach to draw.">
+    <meta property="og:description" content="Student and developer exploring AI and machine learning. See my projects, including Kyrenis, a medicine verification platform.">
     <meta property="og:image" content="https://vardaanexe.github.io/preview.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -28,7 +28,7 @@
         // The hello opening plays on every visit, except on links straight to a project
         if (!location.hash.startsWith('#project/')) document.documentElement.classList.add('greeting');
     </script>
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -252,40 +252,9 @@
             </div>
         </section>
 
-        <div class="anchor" id="network"></div>
-        <section class="network-section section panel">
-            <div class="network-copy">
-                <div class="section-label">04 — LIVE NETWORK</div>
-
-                <h2 class="section-heading">Watch it <span>learn.</span></h2>
-
-                <p>
-                    This is a real neural network, training in your browser right now.
-                    It starts with random guesses and works out the shape one step
-                    at a time. Pick a shape, or draw your own.
-                </p>
-
-                <div class="chips network-controls">
-                    <button type="button" data-shape="v" aria-pressed="true">V</button>
-                    <button type="button" data-shape="ring" aria-pressed="false">ring</button>
-                    <button type="button" data-shape="wave" aria-pressed="false">wave</button>
-                    <button type="button" data-shape="heart" aria-pressed="false">heart</button>
-                    <button type="button" data-shape="draw" aria-pressed="false">draw your own</button>
-                </div>
-            </div>
-
-            <div class="dot-display">
-                <canvas class="dot-mark network-canvas" role="img" aria-label="Grid of dots showing what the neural network has learned so far"></canvas>
-                <div class="dot-readout">
-                    <span class="network-status" role="status">READY</span>
-                    <span class="network-stats"></span>
-                </div>
-            </div>
-        </section>
-
         <div class="anchor" id="terminal"></div>
         <section class="terminal-section section panel">
-            <div class="section-label">05 — TERMINAL</div>
+            <div class="section-label">04 — TERMINAL</div>
 
             <h2 class="section-heading">Or just <span>ask the shell.</span></h2>
 
@@ -313,7 +282,7 @@
 
         <div class="anchor" id="contact"></div>
         <section class="contact section panel">
-            <div class="section-label">06 — GET IN TOUCH</div>
+            <div class="section-label">05 — GET IN TOUCH</div>
 
             <h2>Have an idea?<br><span>Let's build it.</span></h2>
 
@@ -816,216 +785,6 @@ for i in range(2, N+1):
                 run('draw vardaan');
                 run('whoami');
             });
-        })();
-
-        // Live neural network: learns which dots belong to a shape
-        (() => {
-            const COUNT = 21;
-            const canvas = document.querySelector('.network-canvas');
-            const ctx = canvas.getContext('2d');
-            const status = document.querySelector('.network-status');
-            const stats = document.querySelector('.network-stats');
-            const buttons = [...document.querySelectorAll('.network-controls button')];
-            const section = document.querySelector('.network-section');
-            const nextAnchor = document.querySelector('#terminal');
-
-            const SHAPES = {
-                v: (x, y) => y > -0.72 && y < 0.8 && Math.abs(Math.abs(x) - (0.72 - y) * 0.46) < 0.19,
-                ring: (x, y) => Math.abs(Math.hypot(x, y) - 0.6) < 0.17,
-                wave: (x, y) => Math.abs(y - Math.sin(x * 4.2) * 0.45) < 0.22,
-                heart: (x, y) => (x * x * 1.9 + (-y * 1.3 + 0.12) ** 2 - 0.62) ** 3 - x * x * 1.9 * (-y * 1.3 + 0.12) ** 3 * 2.2 < 0
-            };
-
-            // A plain 2 → 24 → 24 → 1 network with tanh layers, trained with Adam
-            const createNetwork = () => {
-                const sizes = [2, 24, 24, 1];
-                const layers = sizes.slice(1).map((out, i) => {
-                    const count = (sizes[i] + 1) * out;
-                    const spread = (i === 0 ? 3 : 1.4) / Math.sqrt(sizes[i]);
-                    return {
-                        in: sizes[i], out,
-                        w: Float64Array.from({ length: count }, () => (Math.random() * 2 - 1) * spread),
-                        g: new Float64Array(count), m: new Float64Array(count), s: new Float64Array(count),
-                        a: new Float64Array(out), d: new Float64Array(out)
-                    };
-                });
-                const input = new Float64Array(2);
-                let steps = 0;
-
-                const forward = (x, y) => {
-                    input[0] = x; input[1] = y;
-                    let previous = input;
-                    layers.forEach((layer, index) => {
-                        for (let o = 0, k = 0; o < layer.out; o++) {
-                            let sum = 0;
-                            for (let i = 0; i < layer.in; i++) sum += layer.w[k++] * previous[i];
-                            sum += layer.w[k++];
-                            layer.a[o] = index === layers.length - 1 ? 1 / (1 + Math.exp(-sum)) : Math.tanh(sum);
-                        }
-                        previous = layer.a;
-                    });
-                    return previous[0];
-                };
-
-                // One pass over every dot, then one update. Fills `outputs` and returns the loss.
-                const train = (points, targets, outputs) => {
-                    let loss = 0;
-                    for (const layer of layers) layer.g.fill(0);
-                    points.forEach(([x, y], n) => {
-                        const guess = forward(x, y);
-                        outputs[n] = guess;
-                        loss -= targets[n] ? Math.log(guess + 1e-9) : Math.log(1 - guess + 1e-9);
-                        for (let l = layers.length - 1; l >= 0; l--) {
-                            const layer = layers[l], next = layers[l + 1];
-                            const previous = l ? layers[l - 1].a : input;
-                            for (let o = 0, k = 0; o < layer.out; o++) {
-                                let error = guess - targets[n];
-                                if (next) {
-                                    error = 0;
-                                    for (let j = 0; j < next.out; j++) error += next.d[j] * next.w[j * (next.in + 1) + o];
-                                    error *= 1 - layer.a[o] * layer.a[o];
-                                }
-                                layer.d[o] = error;
-                                for (let i = 0; i < layer.in; i++) layer.g[k++] += error * previous[i];
-                                layer.g[k++] += error;
-                            }
-                        }
-                    });
-                    steps++;
-                    const rate = 0.012 * Math.sqrt(1 - 0.999 ** steps) / (1 - 0.9 ** steps);
-                    for (const layer of layers) {
-                        for (let k = 0; k < layer.w.length; k++) {
-                            const g = layer.g[k] / points.length;
-                            layer.m[k] = 0.9 * layer.m[k] + 0.1 * g;
-                            layer.s[k] = 0.999 * layer.s[k] + 0.001 * g * g;
-                            layer.w[k] -= rate * layer.m[k] / (Math.sqrt(layer.s[k]) + 1e-8);
-                        }
-                    }
-                    return loss / points.length;
-                };
-
-                return { train, size: layers.reduce((sum, layer) => sum + layer.w.length, 0) };
-            };
-
-            const points = [];
-            for (let row = 0; row < COUNT; row++) {
-                for (let col = 0; col < COUNT; col++) points.push([col / (COUNT - 1) * 2 - 1, row / (COUNT - 1) * 2 - 1]);
-            }
-
-            const outputs = new Float64Array(points.length);
-            let targets = [], network = null, step = 0, mode = 'idle', painting = false, last = null, pause = 0, size = 0;
-
-            const setStatus = text => { if (status.textContent !== text) status.textContent = text; };
-
-            const draw = () => {
-                const gap = size / COUNT;
-                const values = mode === 'draw' ? targets : outputs;
-                ctx.clearRect(0, 0, size, size);
-                ctx.fillStyle = ink;
-                points.forEach((point, n) => {
-                    ctx.globalAlpha = 0.16 + values[n] * 0.84;
-                    ctx.beginPath();
-                    ctx.arc((n % COUNT + 0.5) * gap, (Math.floor(n / COUNT) + 0.5) * gap, gap * (0.07 + values[n] * 0.28), 0, Math.PI * 2);
-                    ctx.fill();
-                });
-            };
-
-            const learn = () => {
-                network = createNetwork();
-                step = 0;
-                mode = 'train';
-                canvas.classList.remove('drawing');
-                setStatus('LEARNING');
-            };
-
-            const choose = shape => {
-                clearTimeout(pause);
-                painting = false;
-                buttons.forEach(button => button.setAttribute('aria-pressed', button.dataset.shape === shape));
-                if (shape === 'draw') {
-                    mode = 'draw';
-                    targets = points.map(() => 0);
-                    canvas.classList.add('drawing');
-                    setStatus('DRAW HERE ↑');
-                    stats.textContent = '';
-                    draw();
-                } else {
-                    targets = points.map(([x, y]) => SHAPES[shape](x, y) ? 1 : 0);
-                    learn();
-                }
-            };
-
-            const frame = () => {
-                requestAnimationFrame(frame);
-                if (mode !== 'train') return;
-                // Only train while the section can be seen
-                if (section.getBoundingClientRect().top > innerHeight * 0.7 || nextAnchor.getBoundingClientRect().top <= 0) return;
-                const loss = network.train(points, targets, outputs);
-                step++;
-                draw();
-                // Match = dots in both the guess and the shape, out of dots in either
-                let both = 0, either = 0;
-                targets.forEach((target, n) => {
-                    const guess = outputs[n] > 0.5;
-                    if (guess && target) both++;
-                    if (guess || target) either++;
-                });
-                stats.textContent = `STEP ${String(step).padStart(4, '0')}  ${either ? Math.floor(both / either * 100) : 0}% MATCH`;
-                if (loss < 0.005 || step >= 1500) {
-                    mode = 'done';
-                    setStatus('LEARNED');
-                }
-            };
-
-            const paint = event => {
-                const box = canvas.getBoundingClientRect();
-                const col = (event.clientX - box.left) / box.width * COUNT - 0.5;
-                const row = (event.clientY - box.top) / box.height * COUNT - 0.5;
-                // Fill in between the last position and this one, so quick strokes have no gaps
-                const from = last || { col, row };
-                const parts = Math.max(1, Math.ceil(Math.hypot(col - from.col, row - from.row) * 2));
-                for (let i = 0; i <= parts; i++) {
-                    const c = from.col + (col - from.col) * i / parts;
-                    const r = from.row + (row - from.row) * i / parts;
-                    points.forEach((point, n) => {
-                        if (Math.hypot(n % COUNT - c, Math.floor(n / COUNT) - r) < 1.25) targets[n] = 1;
-                    });
-                }
-                last = { col, row };
-                draw();
-            };
-
-            canvas.addEventListener('pointerdown', event => {
-                if (mode !== 'draw') return;
-                event.preventDefault();
-                painting = true;
-                last = null;
-                clearTimeout(pause);
-                canvas.setPointerCapture(event.pointerId);
-                paint(event);
-            });
-            canvas.addEventListener('pointermove', event => { if (painting) paint(event); });
-            ['pointerup', 'pointercancel'].forEach(type => canvas.addEventListener(type, () => {
-                if (!painting) return;
-                painting = false;
-                // Wait a moment in case another stroke is coming
-                pause = setTimeout(learn, 900);
-            }));
-
-            buttons.forEach(button => button.addEventListener('click', () => choose(button.dataset.shape)));
-
-            new ResizeObserver(() => {
-                const ratio = Math.min(devicePixelRatio || 1, 2);
-                size = canvas.clientWidth;
-                canvas.width = canvas.height = Math.round(size * ratio);
-                ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-                draw();
-            }).observe(canvas);
-
-            addEventListener('themechange', draw);
-
-            choose('v');
-            frame();
         })();
 
         // Project pages: the address decides which one is open, so Back closes it and links can be shared
