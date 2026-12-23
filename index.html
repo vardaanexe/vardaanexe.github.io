@@ -28,7 +28,7 @@
         // The hello opening plays on every visit, except on links straight to a project
         if (!location.hash.startsWith('#project/')) document.documentElement.classList.add('greeting');
     </script>
-    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="style.css?v=7">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -105,12 +105,6 @@
                     <span>·</span>
                     <a href="#contact">CONTACT ↗</a>
                 </div>
-            </div>
-
-            <div class="seal" aria-hidden="true">
-                <svg viewBox="-200 -200 400 400"><path></path></svg>
-                <svg viewBox="-200 -200 400 400"><path></path></svg>
-                <span>V<i>.</i></span>
             </div>
 
             <div class="scroll-text">SCROLL TO EXPLORE ↓</div>
@@ -532,26 +526,6 @@ for i in range(2, N+1):
             const inside = box.top - panel.getBoundingClientRect().top;
             scrollTo({ top: start + Math.max(0, inside - innerHeight / 2) });
         });
-
-        // Seal: woven hairlines, like the engraving on certificates and banknotes
-        (() => {
-            // Each band is one wave around a circle, repeated with a small shift so the lines cross
-            const band = ({ radius, depth, waves, lines }) => {
-                let path = '';
-                for (let line = 0; line < lines; line++) {
-                    for (let step = 0; step < 480; step++) {
-                        const angle = step / 480 * Math.PI * 2;
-                        const r = radius + depth * Math.cos(waves * angle + line / lines * Math.PI * 2);
-                        path += (step ? 'L' : 'M') + (r * Math.cos(angle)).toFixed(1) + ' ' + (r * Math.sin(angle)).toFixed(1);
-                    }
-                    path += 'Z';
-                }
-                return path;
-            };
-            const [outer, inner] = document.querySelectorAll('.seal path');
-            outer.setAttribute('d', band({ radius: 160, depth: 36, waves: 12, lines: 14 }));
-            inner.setAttribute('d', band({ radius: 104, depth: 30, waves: 8, lines: 12 }));
-        })();
 
         // Terminal
         (() => {
