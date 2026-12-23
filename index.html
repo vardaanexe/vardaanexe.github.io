@@ -185,7 +185,7 @@
                     <div class="project-number">01</div>
                     <div class="project-info">
                         <h3><a class="project-open" href="#project/kyrenis">Kyrenis</a></h3>
-                        <p>A medicine verification platform to help people check whether a medicine is authentic before they take it.</p>
+                        <p>A platform for checking medicine batches against official safety alerts. I worked on the design.</p>
                         <div class="tags">
                             <span>HEALTHCARE</span>
                             <span>TEAM PROJECT</span>
@@ -304,7 +304,7 @@
         </div>
         <div class="sheet-body">
             <h2 id="sheet-kyrenis">Kyrenis</h2>
-            <p class="sheet-lede">Scan. Verify. Trust. A medicine verification platform I am part of.</p>
+            <p class="sheet-lede">A team platform for checking medicine batches against official safety alerts. I worked on the design.</p>
 
             <div class="sheet-split">
                 <div>
@@ -322,28 +322,27 @@
 
                 <div class="check">
                     <div class="chips">
-                        <button type="button" data-pack="match" aria-pressed="true">matching pack</button>
-                        <button type="button" data-pack="mismatch" aria-pressed="false">suspicious pack</button>
+                        <button type="button" data-pack="clear" aria-pressed="true">no alert</button>
+                        <button type="button" data-pack="flagged" aria-pressed="false">flagged batch</button>
                     </div>
                     <table>
-                        <thead><tr><th scope="col">Detail</th><th scope="col">On the pack</th><th scope="col">On record</th></tr></thead>
                         <tbody>
-                            <tr><th scope="row">Batch</th><td data-cell="batch">AB-1042</td><td>AB-1042</td></tr>
-                            <tr><th scope="row">Maker</th><td>Example Labs</td><td>Example Labs</td></tr>
-                            <tr><th scope="row">Expiry</th><td data-cell="expiry">08/2027</td><td>08/2027</td></tr>
+                            <tr><th scope="row">Batch on the pack</th><td data-cell="batch">AB-1042</td></tr>
+                            <tr><th scope="row">Alert records</th><td data-cell="alert">No match</td></tr>
+                            <tr><th scope="row">Reason</th><td data-cell="reason">None listed</td></tr>
                         </tbody>
                     </table>
-                    <p class="check-result" role="status">✓ Every detail matches the record</p>
+                    <p class="check-result" role="status">✓ No alert found. This does not prove the medicine is genuine</p>
                     <p class="check-note">Illustration of the idea with made-up details. It does not check real medicines.</p>
                 </div>
             </div>
 
             <ol class="sheet-steps">
-                <li><h3>Scan</h3><p>Point your phone at the medicine package or its QR code.</p></li>
-                <li><h3>Read</h3><p>Kyrenis is designed to pick out the batch, manufacturer and expiry date.</p></li>
-                <li><h3>Match</h3><p>It compares them with verified records.</p></li>
-                <li><h3>Flag</h3><p>Any mismatch or suspicious detail is marked.</p></li>
-                <li><h3>Answer</h3><p>You get a clear result right away.</p></li>
+                <li><h3>Photo</h3><p>Take or upload a photo of the medicine pack.</p></li>
+                <li><h3>Read</h3><p>The app reads the printed batch number and expiry date.</p></li>
+                <li><h3>Look up</h3><p>It searches for the batch in 5,900+ alert records from CDSCO, India's drug regulator.</p></li>
+                <li><h3>Result</h3><p>A listed batch is marked high risk, with the reason and who reported it.</p></li>
+                <li><h3>Limits</h3><p>No alert does not mean a medicine is genuine, only that its batch is not in the records.</p></li>
             </ol>
 
             <div class="sheet-split sheet-split-top">
@@ -361,6 +360,12 @@
                         simple, and making sure enough people know to use it.
                     </p>
                 </div>
+            </div>
+
+            <div class="sheet-block">
+                <h3>My part</h3>
+                <p>I worked on the design of Kyrenis, which is a team project. The team's code is on GitHub.</p>
+                <a class="secondary-button" href="https://github.com/vardaanexe/Kyrenis" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
             </div>
 
             <a class="sheet-next" href="#project/python"><span>NEXT PROJECT</span>Python Practice →</a>
@@ -764,13 +769,13 @@ for i in range(2, N+1):
             addEventListener('themechange', draw);
         })();
 
-        // Kyrenis illustration: compares a made-up pack with a made-up record
+        // Kyrenis illustration: looks up a made-up batch in made-up alert records
         (() => {
             const check = document.querySelector('.check');
             const buttons = [...check.querySelectorAll('button')];
             const PACKS = {
-                match: { batch: 'AB-1042', expiry: '08/2027', result: '✓ Every detail matches the record' },
-                mismatch: { batch: 'AB-1024', expiry: '08/2029', result: '✕ Batch and expiry do not match. Do not take it, ask a pharmacist' }
+                clear: { batch: 'AB-1042', alert: 'No match', reason: 'None listed', result: '✓ No alert found. This does not prove the medicine is genuine' },
+                flagged: { batch: 'AB-1024', alert: '1 match', reason: 'Failed a quality test', result: '✕ High risk. Do not take it, ask a pharmacist' }
             };
             check.addEventListener('click', event => {
                 const name = event.target.dataset.pack;
@@ -778,7 +783,7 @@ for i in range(2, N+1):
                 buttons.forEach(button => button.setAttribute('aria-pressed', button === event.target));
                 for (const cell of check.querySelectorAll('[data-cell]')) {
                     cell.textContent = PACKS[name][cell.dataset.cell];
-                    cell.classList.toggle('wrong', name === 'mismatch');
+                    cell.classList.toggle('wrong', name === 'flagged');
                 }
                 check.querySelector('.check-result').textContent = PACKS[name].result;
             });
