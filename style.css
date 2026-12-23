@@ -667,36 +667,6 @@ footer a:hover {
     }
 }
 
-/* DOT MARK */
-
-.dot-display {
-    flex-shrink: 0;
-    width: clamp(280px, 30vw, 400px);
-}
-
-.dot-mark {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1;
-}
-
-.dot-readout {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 18px;
-    padding: 0 2%;
-    color: var(--muted);
-    font-family: 'DM Mono', ui-monospace, monospace;
-    font-size: 11px;
-    letter-spacing: 1px;
-}
-
-@media (max-width: 900px) {
-    .dot-display {
-        align-self: center;
-    }
-}
-
 /* ROUNDED CARDS & ICONS */
 
 .skill-card {

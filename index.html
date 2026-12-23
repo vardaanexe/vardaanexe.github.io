@@ -28,7 +28,7 @@
         // The hello opening plays on every visit, except on links straight to a project
         if (!location.hash.startsWith('#project/')) document.documentElement.classList.add('greeting');
     </script>
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=5">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -106,14 +106,6 @@
                     <a href="https://www.linkedin.com/in/vardaann/" target="_blank" rel="noopener noreferrer">LINKEDIN ↗</a>
                     <span>·</span>
                     <a href="#contact">CONTACT ↗</a>
-                </div>
-            </div>
-
-            <div class="dot-display">
-                <canvas class="dot-mark" aria-hidden="true"></canvas>
-                <div class="dot-readout">
-                    <span>INDIA <span class="clock"></span> IST</span>
-                    <span class="dot-label" aria-hidden="true">1/4 V</span>
                 </div>
             </div>
 
@@ -536,134 +528,6 @@ for i in range(2, N+1):
             const inside = box.top - panel.getBoundingClientRect().top;
             scrollTo({ top: start + Math.max(0, inside - innerHeight / 2) });
         });
-
-        // Dot mark: a grid of dots that cycles through a few symbols and parts around the cursor.
-        (() => {
-            const canvas = document.querySelector('.dot-mark');
-            const ctx = canvas.getContext('2d');
-            const still = matchMedia('(prefers-reduced-motion: reduce)');
-            const about = document.querySelector('.about');
-            const COUNT = 21;
-            const pointer = { x: 0, y: 0, force: 0, target: 0 };
-            let size = 0;
-
-            // Each shape is a set of strokes on a grid that runs from -1 to 1
-            const mirror = line => line.map(([x, y]) => [-x, y]);
-            const bracket = [[-0.42, -0.42], [-0.84, 0], [-0.42, 0.42]];
-            const brace = [[-0.3, -0.64], [-0.5, -0.56], [-0.5, -0.16], [-0.72, 0], [-0.5, 0.16], [-0.5, 0.56], [-0.3, 0.64]];
-            const SHAPES = [
-                { label: 'V', width: 0.2, lines: [[[-0.62, -0.66], [0, 0.68], [0.62, -0.66]]] },
-                { label: 'CODE', width: 0.15, lines: [bracket, mirror(bracket), [[0.16, -0.56], [-0.16, 0.56]]] },
-                { label: 'LOGIC', width: 0.15, lines: [brace, mirror(brace)] },
-                { label: 'AI', width: 0.15, lines: [[[-0.84, 0.56], [-0.4, -0.56], [0.04, 0.56]], [[-0.64, 0.2], [-0.16, 0.2]], [[0.6, -0.56], [0.6, 0.56]]] }
-            ];
-            const HOLD = 4200, MORPH = 1400;
-            const label = document.querySelector('.dot-label');
-            let shown = 0, lastTime = 0;
-
-            const toSegment = (x, y, [ax, ay], [bx, by]) => {
-                const dx = bx - ax, dy = by - ay;
-                const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
-                return Math.hypot(x - ax - dx * t, y - ay - dy * t);
-            };
-
-            const coverage = (x, y, { lines, width }) => {
-                let near = Infinity;
-                for (const line of lines) {
-                    for (let i = 1; i < line.length; i++) near = Math.min(near, toSegment(x, y, line[i - 1], line[i]));
-                }
-                return Math.max(0, Math.min(1, (width - near) / 0.12));
-            };
-
-            const dots = [];
-            for (let row = 0; row < COUNT; row++) {
-                for (let col = 0; col < COUNT; col++) {
-                    const x = col / (COUNT - 1) * 2 - 1;
-                    const y = row / (COUNT - 1) * 2 - 1;
-                    dots.push({ x, y, values: SHAPES.map(shape => coverage(x, y, shape)) });
-                }
-            }
-
-            const draw = time => {
-                const gap = size / COUNT;
-                const reach = size * 0.24;
-                ctx.clearRect(0, 0, size, size);
-                ctx.fillStyle = ink;
-                lastTime = time;
-                const step = Math.floor(time / (HOLD + MORPH));
-                const from = step % SHAPES.length, to = (from + 1) % SHAPES.length;
-                const morph = Math.max(0, (time % (HOLD + MORPH) - HOLD) / MORPH);
-                const current = morph > 0.5 ? to : from;
-                if (current !== shown) {
-                    shown = current;
-                    label.textContent = `${current + 1}/${SHAPES.length} ${SHAPES[current].label}`;
-                }
-                for (const dot of dots) {
-                    // The change sweeps diagonally across the grid
-                    const local = Math.max(0, Math.min(1, morph * 2 - (dot.x + dot.y + 2) / 4));
-                    const eased = local * local * (3 - 2 * local);
-                    const v = dot.values[from] + (dot.values[to] - dot.values[from]) * eased;
-                    let x = size / 2 + dot.x * (size - gap) / 2;
-                    let y = size / 2 + dot.y * (size - gap) / 2;
-                    const wave = (Math.sin(time / 1100 + dot.x * 2.4 + dot.y * 1.6) + 1) / 2;
-                    const dx = x - pointer.x, dy = y - pointer.y;
-                    const distance = Math.hypot(dx, dy) || 1;
-                    const push = Math.max(0, 1 - distance / reach) ** 2 * pointer.force;
-                    x += dx / distance * push * gap * 1.5;
-                    y += dy / distance * push * gap * 1.5;
-                    ctx.globalAlpha = Math.min(1, 0.16 + v * (0.6 + wave * 0.24) + push * 0.3);
-                    ctx.beginPath();
-                    ctx.arc(x, y, gap * (0.07 + v * (0.2 + wave * 0.09)), 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            };
-
-            const resize = () => {
-                const ratio = Math.min(devicePixelRatio || 1, 2);
-                size = canvas.clientWidth;
-                canvas.width = canvas.height = Math.round(size * ratio);
-                ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-                draw(still.matches ? 0 : lastTime);
-            };
-
-            const frame = time => {
-                if (still.matches) {
-                    pointer.force = 0;
-                    draw(0);
-                    return;
-                }
-                // Skip the work once the next section has slid over the hero
-                if (about.getBoundingClientRect().top > 0) {
-                    pointer.force += (pointer.target - pointer.force) * 0.1;
-                    draw(time);
-                }
-                requestAnimationFrame(frame);
-            };
-
-            canvas.addEventListener('pointermove', event => {
-                const box = canvas.getBoundingClientRect();
-                pointer.x = event.clientX - box.left;
-                pointer.y = event.clientY - box.top;
-                pointer.target = 1;
-            });
-            ['pointerleave', 'pointercancel'].forEach(type =>
-                canvas.addEventListener(type, () => { pointer.target = 0; }));
-            still.addEventListener('change', () => { if (!still.matches) requestAnimationFrame(frame); });
-
-            new ResizeObserver(resize).observe(canvas);
-            addEventListener('themechange', resize);
-            resize();
-            requestAnimationFrame(frame);
-        })();
-
-        // Live clock in India time
-        (() => {
-            const clock = document.querySelector('.clock');
-            const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            const tick = () => { clock.textContent = format.format(new Date()); };
-            tick();
-            setInterval(tick, 1000);
-        })();
 
         // Terminal
         (() => {
