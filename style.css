@@ -1395,3 +1395,71 @@ html:has(.sheet[open]) {
         grid-column: span 2;
     }
 }
+
+/* RESUME */
+
+.resume section {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 40px;
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+}
+
+.resume section p,
+.resume li {
+    max-width: 640px;
+    margin-bottom: 10px;
+    color: var(--body);
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.resume strong {
+    color: var(--cream);
+}
+
+.resume ul {
+    margin-bottom: 24px;
+    padding-left: 20px;
+}
+
+.resume a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.resume a:hover {
+    color: var(--gold);
+}
+
+.sheet .resume-contact {
+    max-width: none;
+    margin: 14px 0 0;
+}
+
+@media (max-width: 900px) {
+    .resume section {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+    }
+}
+
+/* RIBBON: fills the space beside the name, hidden where there is no space */
+
+.ribbon {
+    position: absolute;
+    top: 6%;
+    right: 6%;
+    width: 40%;
+    /* 85px is the top bar, so the whole ribbon shows on the first screen */
+    height: calc(90% - 85px);
+    pointer-events: none;
+}
+
+@media (max-width: 900px) {
+    .ribbon {
+        display: none;
+    }
+}

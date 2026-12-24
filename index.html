@@ -28,7 +28,7 @@
         // The hello opening plays on every visit, except on links straight to a project
         if (!location.hash.startsWith('#project/')) document.documentElement.classList.add('greeting');
     </script>
-    <link rel="stylesheet" href="style.css?v=8">
+    <link rel="stylesheet" href="style.css?v=9">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -106,6 +106,8 @@
                     <a href="#contact">CONTACT ↗</a>
                 </div>
             </div>
+
+            <canvas class="ribbon" aria-hidden="true"></canvas>
 
             <div class="scroll-text">SCROLL TO EXPLORE ↓</div>
         </section>
@@ -291,8 +293,7 @@
     <footer>
         <p>© 2026 VARDAAN. BUILT WITH CURIOSITY.</p>
         <div class="footer-socials">
-            <a href="https://github.com/vardaanexe" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>
-            <a href="https://www.linkedin.com/in/vardaann/" target="_blank" rel="noopener noreferrer">LINKEDIN ↗</a>
+            <a href="#project/resume">RESUME ↗</a>
         </div>
         <a href="#home">BACK TO TOP ↑</a>
     </footer>
@@ -453,6 +454,76 @@ for i in range(2, N+1):
             </div>
 
             <a class="sheet-next" href="#project/kyrenis"><span>NEXT PROJECT</span>Kyrenis →</a>
+        </div>
+    </dialog>
+
+    <dialog class="sheet" data-project="resume" aria-labelledby="sheet-resume">
+        <div class="sheet-bar">
+            <span>RESUME</span>
+            <button type="button" class="sheet-close" aria-label="Close resume">✕</button>
+        </div>
+        <div class="sheet-body resume">
+            <h2 id="sheet-resume">Vardaan</h2>
+            <p class="sheet-lede">B.Tech student, Artificial Intelligence and Machine Learning</p>
+            <p class="resume-contact">
+                Bengaluru, India · <a href="mailto:vardaansetia2@gmail.com">vardaansetia2@gmail.com</a> ·
+                <a href="https://github.com/vardaanexe" target="_blank" rel="noopener noreferrer">github.com/vardaanexe</a> ·
+                <a href="https://www.linkedin.com/in/vardaann/" target="_blank" rel="noopener noreferrer">linkedin.com/in/vardaann</a>
+            </p>
+
+            <section>
+                <h3>Summary</h3>
+                <div>
+                    <p>
+                        First-year student with hands-on practice in Python, Git and the command line.
+                        Part of the team behind Kyrenis, a medicine verification project, and exploring
+                        quantitative research on WorldQuant BRAIN. Looking to contribute to real projects
+                        and grow as a software developer.
+                    </p>
+                </div>
+            </section>
+
+            <section>
+                <h3>Education</h3>
+                <div>
+                    <p><strong>NST</strong> · B.Tech, Artificial Intelligence and Machine Learning</p>
+                </div>
+            </section>
+
+            <section>
+                <h3>Projects</h3>
+                <div>
+                    <p><strong><a href="https://github.com/vardaanexe/Kyrenis" target="_blank" rel="noopener noreferrer">Kyrenis</a></strong> · Team project, medicine verification</p>
+                    <ul>
+                        <li>Worked on the design of a platform for checking medicine batches against safety alerts.</li>
+                        <li>The app reads the batch number from a photo of the pack and looks it up in 5,900+ alert records from CDSCO, India's drug regulator.</li>
+                    </ul>
+                    <p><strong><a href="https://github.com/vardaanexe/digital-detective-8466" target="_blank" rel="noopener noreferrer">Digital Detective</a></strong> · Python, Git, command line</p>
+                    <ul>
+                        <li>Completed a hands-on assignment in Python, networking commands and Git branching.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section>
+                <h3>Programs and participation</h3>
+                <div>
+                    <p><strong>WorldQuant BRAIN, Consultant Program</strong> · Conditional access</p>
+                    <ul>
+                        <li>Research stock market signals and test them on historical data in simulation.</li>
+                    </ul>
+                    <p><strong>Smart India Hackathon</strong> · Participant</p>
+                </div>
+            </section>
+
+            <section>
+                <h3>Skills</h3>
+                <div>
+                    <p><strong>Programming:</strong> Python, HTML, CSS</p>
+                    <p><strong>AI:</strong> machine learning fundamentals, ChatGPT, Claude, Google Gemini</p>
+                    <p><strong>Developer tools:</strong> Git, GitHub, VS Code, terminal</p>
+                </div>
+            </section>
         </div>
     </dialog>
 
@@ -715,6 +786,60 @@ for i in range(2, N+1):
                 });
             }
             sync();
+        })();
+
+        // Ribbon beside the name: fine lines between two edges that slowly twist
+        (() => {
+            const canvas = document.querySelector('.ribbon');
+            const ctx = canvas.getContext('2d');
+            const still = matchMedia('(prefers-reduced-motion: reduce)');
+            const LINES = 44, STEPS = 110;
+            let width = 0, height = 0, frame = 0;
+
+            const draw = time => {
+                const t = time / 1000;
+                ctx.clearRect(0, 0, width, height);
+                ctx.strokeStyle = ink;
+                ctx.lineWidth = 0.8;
+                for (let i = 0; i < LINES; i++) {
+                    const across = i / (LINES - 1) * 2 - 1;
+                    // The two edges are a little stronger than the lines between them
+                    ctx.globalAlpha = 0.22 + 0.5 * Math.abs(across) ** 4;
+                    ctx.beginPath();
+                    for (let j = 0; j <= STEPS; j++) {
+                        const s = j / STEPS;
+                        const twist = s * 5.2 + t * 0.22;
+                        const spread = across * Math.sin(Math.PI * s) ** 0.8;
+                        const x = width * (0.5 + 0.17 * Math.sin(s * 4.4 - t * 0.16) + 0.29 * spread * Math.cos(twist));
+                        const y = height * (0.04 + 0.92 * s + 0.09 * spread * Math.sin(twist));
+                        ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                }
+            };
+
+            // Only moves while the first screen is in view
+            const tick = time => {
+                frame = 0;
+                if (!width) return;
+                draw(time);
+                if (!still.matches && !document.hidden && scrollY < innerHeight) frame = requestAnimationFrame(tick);
+            };
+            const wake = () => { if (!frame) frame = requestAnimationFrame(tick); };
+
+            new ResizeObserver(() => {
+                const ratio = Math.min(devicePixelRatio || 1, 2);
+                width = canvas.clientWidth;
+                height = canvas.clientHeight;
+                canvas.width = Math.round(width * ratio);
+                canvas.height = Math.round(height * ratio);
+                ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+                wake();
+            }).observe(canvas);
+            addEventListener('scroll', () => { if (scrollY < innerHeight && !still.matches) wake(); }, { passive: true });
+            document.addEventListener('visibilitychange', wake);
+            still.addEventListener('change', wake);
+            addEventListener('themechange', wake);
         })();
 
         // Robot arm, using the same lengths and angles as the Python script
