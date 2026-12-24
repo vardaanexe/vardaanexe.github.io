@@ -585,14 +585,8 @@ footer a:hover {
     white-space: nowrap;
 }
 
-.footer-socials {
-    display: flex;
-    gap: 25px;
-}
-
 .hero-socials a,
-.contact-links a,
-.footer-socials a {
+.contact-links a {
     display: inline-block;
     transition: color 0.3s, transform 0.3s;
 }
@@ -607,8 +601,7 @@ footer a:hover {
 
 /* Larger tap area without shifting the layout */
 .hero-socials a,
-.contact-links a,
-.footer-socials a {
+.contact-links a {
     padding: 12px 0;
     margin: -12px 0;
 }
@@ -620,8 +613,7 @@ footer a:hover {
 
 .nav-icon:hover,
 .hero-socials a:hover,
-.contact-links a:hover,
-.footer-socials a:hover {
+.contact-links a:hover {
     transform: translateY(-2px);
 }
 
@@ -635,8 +627,7 @@ footer a:hover {
 @media (prefers-reduced-motion: reduce) {
     .nav-icon:hover,
     .hero-socials a:hover,
-    .contact-links a:hover,
-    .footer-socials a:hover {
+    .contact-links a:hover {
         transform: none;
     }
 }
@@ -1465,6 +1456,12 @@ html:has(.sheet[open]) {
     height: calc(90% - 85px);
 }
 
+/* Keeps the buttons clickable where the canvas reaches behind them */
+.hero-content {
+    position: relative;
+    z-index: 1;
+}
+
 .jelly.near {
     cursor: grab;
 }
@@ -1476,5 +1473,47 @@ html:has(.sheet[open]) {
 @media (max-width: 900px) {
     .jelly {
         display: none;
+    }
+}
+
+/* RESUME BUTTONS: full-strength border and an icon, so they are easy to spot */
+
+.hero-buttons .secondary-button,
+.resume-button {
+    display: inline-flex;
+    align-items: center;
+}
+
+.resume-button {
+    gap: 9px;
+    border-color: var(--gold);
+}
+
+.resume-button svg {
+    width: 17px;
+    height: 17px;
+}
+
+.resume-button:hover {
+    background: var(--gold);
+    color: var(--black);
+    transform: translateY(-3px);
+}
+
+footer {
+    align-items: center;
+}
+
+footer .resume-button {
+    letter-spacing: 0;
+}
+
+footer .resume-button:hover {
+    color: var(--black);
+}
+
+@media (max-width: 600px) {
+    footer {
+        align-items: flex-start;
     }
 }

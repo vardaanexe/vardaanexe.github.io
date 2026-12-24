@@ -28,7 +28,7 @@
         // The hello opening plays on every visit, except on links straight to a project
         if (!location.hash.startsWith('#project/')) document.documentElement.classList.add('greeting');
     </script>
-    <link rel="stylesheet" href="style.css?v=10">
+    <link rel="stylesheet" href="style.css?v=11">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -95,6 +95,7 @@
 
                 <div class="hero-buttons">
                     <a href="#projects" class="primary-button">Explore My Work ↗</a>
+                    <a href="#project/resume" class="secondary-button resume-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M8.5 13h7M8.5 17h5"/></svg>View Resume</a>
                     <a href="#about" class="secondary-button">Know More</a>
                 </div>
 
@@ -292,9 +293,7 @@
 
     <footer>
         <p>© 2026 VARDAAN. BUILT WITH CURIOSITY.</p>
-        <div class="footer-socials">
-            <a href="#project/resume">RESUME ↗</a>
-        </div>
+        <a href="#project/resume" class="secondary-button resume-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M8.5 13h7M8.5 17h5"/></svg>View Resume</a>
         <a href="#home">BACK TO TOP ↑</a>
     </footer>
 
