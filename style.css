@@ -1434,9 +1434,17 @@ html:has(.sheet[open]) {
     color: var(--gold);
 }
 
-.sheet .resume-contact {
-    max-width: none;
-    margin: 14px 0 0;
+.resume-contact {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    color: var(--body);
+    font-size: 15px;
+}
+
+.resume-contact span {
+    margin-right: 10px;
 }
 
 @media (max-width: 900px) {
@@ -1446,20 +1454,27 @@ html:has(.sheet[open]) {
     }
 }
 
-/* RIBBON: fills the space beside the name, hidden where there is no space */
+/* JELLY V: fills the space beside the name, hidden where there is no space */
 
-.ribbon {
+.jelly {
     position: absolute;
     top: 6%;
     right: 6%;
     width: 40%;
-    /* 85px is the top bar, so the whole ribbon shows on the first screen */
+    /* 85px is the top bar, so all of it shows on the first screen */
     height: calc(90% - 85px);
-    pointer-events: none;
+}
+
+.jelly.near {
+    cursor: grab;
+}
+
+.jelly.near:active {
+    cursor: grabbing;
 }
 
 @media (max-width: 900px) {
-    .ribbon {
+    .jelly {
         display: none;
     }
 }

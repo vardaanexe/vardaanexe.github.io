@@ -28,7 +28,7 @@
         // The hello opening plays on every visit, except on links straight to a project
         if (!location.hash.startsWith('#project/')) document.documentElement.classList.add('greeting');
     </script>
-    <link rel="stylesheet" href="style.css?v=9">
+    <link rel="stylesheet" href="style.css?v=10">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -107,7 +107,7 @@
                 </div>
             </div>
 
-            <canvas class="ribbon" aria-hidden="true"></canvas>
+            <canvas class="jelly" aria-hidden="true"></canvas>
 
             <div class="scroll-text">SCROLL TO EXPLORE ↓</div>
         </section>
@@ -465,11 +465,18 @@ for i in range(2, N+1):
         <div class="sheet-body resume">
             <h2 id="sheet-resume">Vardaan</h2>
             <p class="sheet-lede">B.Tech student, Artificial Intelligence and Machine Learning</p>
-            <p class="resume-contact">
-                Bengaluru, India · <a href="mailto:vardaansetia2@gmail.com">vardaansetia2@gmail.com</a> ·
-                <a href="https://github.com/vardaanexe" target="_blank" rel="noopener noreferrer">github.com/vardaanexe</a> ·
-                <a href="https://www.linkedin.com/in/vardaann/" target="_blank" rel="noopener noreferrer">linkedin.com/in/vardaann</a>
-            </p>
+            <div class="resume-contact">
+                <span>Bengaluru, India</span>
+                <a href="mailto:vardaansetia2@gmail.com" class="nav-icon" aria-label="Email Vardaan">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+                </a>
+                <a href="https://github.com/vardaanexe" target="_blank" rel="noopener noreferrer" class="nav-icon" aria-label="GitHub profile (opens in a new tab)">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.35.78 1.05.78 2.12v3.14c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+                </a>
+                <a href="https://www.linkedin.com/in/vardaann/" target="_blank" rel="noopener noreferrer" class="nav-icon" aria-label="LinkedIn profile (opens in a new tab)">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+                </a>
+            </div>
 
             <section>
                 <h3>Summary</h3>
@@ -788,49 +795,133 @@ for i in range(2, N+1):
             sync();
         })();
 
-        // Ribbon beside the name: fine lines between two edges that slowly twist
+        // Jelly V beside the name: a chain of points on springs. Poke it or drag it
         (() => {
-            const canvas = document.querySelector('.ribbon');
+            const canvas = document.querySelector('.jelly');
             const ctx = canvas.getContext('2d');
             const still = matchMedia('(prefers-reduced-motion: reduce)');
-            const LINES = 44, STEPS = 110;
-            let width = 0, height = 0, frame = 0;
+            const HOME = 55, LINK = 1500, DAMPING = 2.6, STEP = 1 / 120;
 
-            const draw = time => {
-                const t = time / 1000;
-                ctx.clearRect(0, 0, width, height);
-                ctx.strokeStyle = ink;
-                ctx.lineWidth = 0.8;
-                for (let i = 0; i < LINES; i++) {
-                    const across = i / (LINES - 1) * 2 - 1;
-                    // The two edges are a little stronger than the lines between them
-                    ctx.globalAlpha = 0.22 + 0.5 * Math.abs(across) ** 4;
-                    ctx.beginPath();
-                    for (let j = 0; j <= STEPS; j++) {
-                        const s = j / STEPS;
-                        const twist = s * 5.2 + t * 0.22;
-                        const spread = across * Math.sin(Math.PI * s) ** 0.8;
-                        const x = width * (0.5 + 0.17 * Math.sin(s * 4.4 - t * 0.16) + 0.29 * spread * Math.cos(twist));
-                        const y = height * (0.04 + 0.92 * s + 0.09 * spread * Math.sin(twist));
-                        ctx.lineTo(x, y);
+            // The V runs from its left tip, down to the bottom, and up to its right tip. The last point is the dot
+            const ARM = 12;
+            const points = [];
+            for (let i = 0; i <= ARM * 2; i++) {
+                const down = 1 - Math.abs(i / ARM - 1);
+                points.push({ hx: -0.52 + 0.42 * i / ARM, hy: -0.5 + down });
+            }
+            const dot = { hx: 0.5, hy: 0.52 };
+            const all = [...points, dot];
+            all.forEach(point => Object.assign(point, { x: 0, y: 0, vx: 0, vy: 0 }));
+
+            let width = 0, height = 0, size = 0, frame = 0, last = 0, spare = 0, nudge = 0;
+            let held = null, pointer = null;
+
+            // Sizes are in units of the V's height, measured from the middle of the canvas
+            const locate = event => {
+                const box = canvas.getBoundingClientRect();
+                return { x: (event.clientX - box.left - width / 2) / size, y: (event.clientY - box.top - height / 2) / size };
+            };
+            const distance = (point, at) => Math.hypot(point.hx + point.x - at.x, point.hy + point.y - at.y);
+            const nearest = at => all.reduce((a, b) => distance(a, at) < distance(b, at) ? a : b);
+
+            const push = (at, vx, vy) => all.forEach(point => {
+                const near = Math.exp(-((distance(point, at) / 0.22) ** 2));
+                point.vx += vx * near;
+                point.vy += vy * near;
+            });
+
+            const step = () => {
+                points.forEach((point, i) => {
+                    const a = points[i - 1] || point, b = points[i + 1] || point;
+                    point.ax = LINK * (a.x + b.x - 2 * point.x);
+                    point.ay = LINK * (a.y + b.y - 2 * point.y);
+                });
+                dot.ax = dot.ay = 0;
+                if (held && pointer) {
+                    // The held part follows the pointer and its neighbours come along, but it only stretches so far
+                    const dx = pointer.x - held.hx, dy = pointer.y - held.hy;
+                    const limit = Math.min(1, 0.4 / (Math.hypot(dx, dy) || 1));
+                    for (const point of held === dot ? [dot] : points) {
+                        const pull = 700 * Math.exp(-(((all.indexOf(point) - all.indexOf(held)) / 3) ** 2));
+                        point.ax += pull * (dx * limit - point.x) - pull / 25 * point.vx;
+                        point.ay += pull * (dy * limit - point.y) - pull / 25 * point.vy;
                     }
-                    ctx.stroke();
                 }
+                for (const point of all) {
+                    point.vx += (point.ax - HOME * point.x - DAMPING * point.vx) * STEP;
+                    point.vy += (point.ay - HOME * point.y - DAMPING * point.vy) * STEP;
+                    point.x += point.vx * STEP;
+                    point.y += point.vy * STEP;
+                }
+            };
+
+            const draw = () => {
+                ctx.clearRect(0, 0, width, height);
+                const place = point => [width / 2 + (point.hx + point.x) * size, height / 2 + (point.hy + point.y) * size];
+                ctx.strokeStyle = ctx.fillStyle = ink;
+                ctx.lineCap = ctx.lineJoin = 'round';
+                ctx.lineWidth = size * 0.3;
+                ctx.beginPath();
+                points.forEach(point => ctx.lineTo(...place(point)));
+                ctx.stroke();
+                // The dot squashes along the way it is moving
+                const speed = Math.min(0.25, Math.hypot(dot.vx, dot.vy) * 0.09);
+                const [x, y] = place(dot);
+                ctx.beginPath();
+                ctx.ellipse(x, y, size * 0.13 * (1 + speed), size * 0.13 * (1 - speed), Math.atan2(dot.vy, dot.vx), 0, Math.PI * 2);
+                ctx.fill();
             };
 
             // Only moves while the first screen is in view
             const tick = time => {
                 frame = 0;
                 if (!width) return;
-                draw(time);
+                if (!still.matches) {
+                    spare += Math.min(0.05, (time - last) / 1000);
+                    last = time;
+                    for (; spare >= STEP; spare -= STEP) step();
+                    // A small wobble now and then, so it looks alive before anyone touches it
+                    if (time > nudge && !held) {
+                        nudge = time + 3800;
+                        push({ x: -0.5, y: -0.5 }, 1.5, -0.4);
+                        push({ x: 0.3, y: -0.5 }, 1.1, 0.5);
+                        dot.vy -= 1.3;
+                    }
+                }
+                draw();
                 if (!still.matches && !document.hidden && scrollY < innerHeight) frame = requestAnimationFrame(tick);
             };
             const wake = () => { if (!frame) frame = requestAnimationFrame(tick); };
+
+            canvas.addEventListener('pointerdown', event => {
+                if (still.matches) return;
+                pointer = locate(event);
+                if (event.pointerType === 'mouse' && event.button === 0) {
+                    const point = nearest(pointer);
+                    if (distance(point, pointer) < 0.22) {
+                        held = point;
+                        canvas.setPointerCapture(event.pointerId);
+                        event.preventDefault();
+                        return;
+                    }
+                }
+                push(pointer, 0, 4);
+            });
+            canvas.addEventListener('pointermove', event => {
+                if (!size || still.matches) return;
+                const at = locate(event);
+                if (pointer && !held) push(at, (at.x - pointer.x) * 9, (at.y - pointer.y) * 9);
+                pointer = at;
+                canvas.classList.toggle('near', Boolean(held) || distance(nearest(at), at) < 0.22);
+            });
+            const release = () => { held = pointer = null; };
+            ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => canvas.addEventListener(type, release));
 
             new ResizeObserver(() => {
                 const ratio = Math.min(devicePixelRatio || 1, 2);
                 width = canvas.clientWidth;
                 height = canvas.clientHeight;
+                size = Math.min(width * 0.5, height * 0.52);
                 canvas.width = Math.round(width * ratio);
                 canvas.height = Math.round(height * ratio);
                 ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
